@@ -29,7 +29,7 @@ include = ["app*"]
 [tool.ruff]
 target-version = "py312"
 line-length = 100
-src = ["app", "tests"]
+src = ["."]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "N", "S", "RUF"]
