@@ -20,6 +20,11 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
       - name: Install ktlint
         run: |
           curl -sSLO https://github.com/pinterest/ktlint/releases/download/1.4.1/ktlint
@@ -30,12 +35,6 @@ jobs:
         working-directory: android
         run: ktlint "app/src/**/*.kt"
 
-      - name: Build and run Android unit tests (when Gradle wrapper is configured)
+      - name: Run unit tests and assembleDebug
         working-directory: android
-        run: |
-          if [ -f "./gradlew" ]; then
-            chmod +x ./gradlew
-            ./gradlew testDebugUnitTest assembleDebug
-          else
-            echo "Phase 0 skeleton: Gradle wrapper will be initialized in Phase 1."
-          fi
+        run: gradle testDebugUnitTest assembleDebug --no-daemon
