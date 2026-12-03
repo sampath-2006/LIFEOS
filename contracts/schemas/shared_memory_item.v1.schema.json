@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lifeos.local/contracts/schemas/shared_memory_item.v1.schema.json",
+  "title": "SharedMemoryItemV1",
+  "description": "Versioned cross-agent shared memory contract (SRS §5.2, SDD §4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "user_id",
+    "category",
+    "content",
+    "provenance",
+    "allowed_agents",
+    "created_at"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "content": {
+      "type": "object"
+    },
+    "provenance": {
+      "type": "string",
+      "enum": [
+        "user",
+        "external_provider",
+        "agent_inference",
+        "system_generated"
+      ]
+    },
+    "allowed_agents": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "personal_assistant",
+          "professional_assistant",
+          "career_assistant",
+          "financial_assistant",
+          "global_intelligence_assistant"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "expires_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
