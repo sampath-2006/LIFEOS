@@ -17,7 +17,7 @@ private val LightColors = lightColorScheme(
     surface = Color(0xFFFFFFFF),
     onSurface = Color(0xFF0F172A),
     error = Color(0xFFB91C1C),
-    onError = Color(0xFFFFFFFF),
+    onError = Color(0xFFFFFFFF)
 )
 
 private val DarkColors = darkColorScheme(
@@ -30,17 +30,14 @@ private val DarkColors = darkColorScheme(
     surface = Color(0xFF1E293B),
     onSurface = Color(0xFFF8FAFC),
     error = Color(0xFFFCA5A5),
-    onError = Color(0xFF450A0A),
+    onError = Color(0xFF450A0A)
 )
 
 @Composable
-fun LifeOsTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    content: @Composable () -> Unit,
-) {
+fun LifeOsTheme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
     val colorScheme = if (darkTheme) DarkColors else LightColors
     MaterialTheme(
         colorScheme = colorScheme,
-        content = content,
+        content = content
     )
 }

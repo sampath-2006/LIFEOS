@@ -42,41 +42,39 @@ class AuthViewModelTest {
     }
 
     @Test
-    fun submitBlankCredentialsShowsValidationError() =
-        runTest {
-            val viewModel = AuthViewModel(authRepository)
-            viewModel.submit()
-            assertEquals(
-                "Email and password are required.",
-                viewModel.uiState.value.errorMessage,
-            )
-        }
+    fun submitBlankCredentialsShowsValidationError() = runTest {
+        val viewModel = AuthViewModel(authRepository)
+        viewModel.submit()
+        assertEquals(
+            "Email and password are required.",
+            viewModel.uiState.value.errorMessage
+        )
+    }
 
     @Test
-    fun loginSuccessClearsPasswordAndPopulatesUser() =
-        runTest {
-            val profile = UserProfileDto(
-                id = "user-1",
-                email = "alice@example.com",
-                fullName = "Alice",
-                timezone = "UTC",
-                createdAt = "2026-12-03T00:00:00Z",
-            )
-            coEvery { authRepository.login("alice@example.com", "StrongPass!1") } coAnswers {
-                authState.value = true
-                Result.success(profile)
-            }
-
-            val viewModel = AuthViewModel(authRepository)
-            viewModel.onEmailChanged("alice@example.com")
-            viewModel.onPasswordChanged("StrongPass!1")
-            viewModel.submit()
-            advanceUntilIdle()
-
-            assertTrue(viewModel.isAuthenticated.value)
-            assertFalse(viewModel.uiState.value.isLoading)
-            assertEquals("", viewModel.uiState.value.password)
-            assertEquals("alice@example.com", viewModel.uiState.value.currentUser?.email)
-            assertNull(viewModel.uiState.value.errorMessage)
+    fun loginSuccessClearsPasswordAndPopulatesUser() = runTest {
+        val profile = UserProfileDto(
+            id = "user-1",
+            email = "alice@example.com",
+            fullName = "Alice",
+            timezone = "UTC",
+            createdAt = "2026-12-03T00:00:00Z"
+        )
+        coEvery { authRepository.login("alice@example.com", "StrongPass!1") } coAnswers {
+            authState.value = true
+            Result.success(profile)
         }
+
+        val viewModel = AuthViewModel(authRepository)
+        viewModel.onEmailChanged("alice@example.com")
+        viewModel.onPasswordChanged("StrongPass!1")
+        viewModel.submit()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.isAuthenticated.value)
+        assertFalse(viewModel.uiState.value.isLoading)
+        assertEquals("", viewModel.uiState.value.password)
+        assertEquals("alice@example.com", viewModel.uiState.value.currentUser?.email)
+        assertNull(viewModel.uiState.value.errorMessage)
+    }
 }

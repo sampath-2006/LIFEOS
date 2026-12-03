@@ -30,10 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun AuthScreen(
-    viewModel: AuthViewModel,
-    modifier: Modifier = Modifier,
-) {
+fun AuthScreen(viewModel: AuthViewModel, modifier: Modifier = Modifier) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
@@ -44,12 +41,12 @@ fun AuthScreen(
                 .padding(horizontal = 24.dp, vertical = 32.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = "LIFEOS",
                 style = MaterialTheme.typography.headlineLarge,
-                modifier = Modifier.semantics { heading() },
+                modifier = Modifier.semantics { heading() }
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
@@ -59,7 +56,7 @@ fun AuthScreen(
                     "Sign in to your Personal Assistant"
                 },
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -69,7 +66,7 @@ fun AuthScreen(
                     onValueChange = viewModel::onFullNameChanged,
                     label = { Text("Full name") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(12.dp))
             }
@@ -80,7 +77,7 @@ fun AuthScreen(
                 label = { Text("Email address") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -91,7 +88,7 @@ fun AuthScreen(
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
             )
 
             if (state.errorMessage != null) {
@@ -99,7 +96,7 @@ fun AuthScreen(
                 Text(
                     text = state.errorMessage.orEmpty(),
                     color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium
                 )
             }
 
@@ -110,12 +107,12 @@ fun AuthScreen(
                 enabled = !state.isLoading,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .defaultMinSize(minHeight = 48.dp),
+                    .defaultMinSize(minHeight = 48.dp)
             ) {
                 if (state.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.height(20.dp),
-                        strokeWidth = 2.dp,
+                        strokeWidth = 2.dp
                     )
                 } else {
                     Text(if (state.isRegisterMode) "Create account" else "Sign in")
@@ -126,14 +123,14 @@ fun AuthScreen(
 
             TextButton(
                 onClick = viewModel::toggleMode,
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                modifier = Modifier.defaultMinSize(minHeight = 48.dp)
             ) {
                 Text(
                     if (state.isRegisterMode) {
                         "Already have an account? Sign in"
                     } else {
                         "Need an account? Register"
-                    },
+                    }
                 )
             }
         }

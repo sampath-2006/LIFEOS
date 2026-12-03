@@ -19,13 +19,11 @@ data class AuthUiState(
     val fullName: String = "",
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val currentUser: UserProfileDto? = null,
+    val currentUser: UserProfileDto? = null
 )
 
 @HiltViewModel
-class AuthViewModel @Inject constructor(
-    private val authRepository: AuthRepository,
-) : ViewModel() {
+class AuthViewModel @Inject constructor(private val authRepository: AuthRepository) : ViewModel() {
     val isAuthenticated: StateFlow<Boolean> = authRepository.isAuthenticated
 
     private val _uiState = MutableStateFlow(AuthUiState())
@@ -80,7 +78,7 @@ class AuthViewModel @Inject constructor(
                             isLoading = false,
                             password = "",
                             currentUser = profile,
-                            errorMessage = null,
+                            errorMessage = null
                         )
                     }
                 },
@@ -88,10 +86,10 @@ class AuthViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = error.message ?: "Authentication failed.",
+                            errorMessage = error.message ?: "Authentication failed."
                         )
                     }
-                },
+                }
             )
         }
     }

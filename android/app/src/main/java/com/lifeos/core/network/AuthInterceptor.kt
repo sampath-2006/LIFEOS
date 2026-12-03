@@ -11,15 +11,12 @@ import okhttp3.Request
 import okhttp3.Response
 import okhttp3.Route
 
-private fun isPublicAuthPath(path: String): Boolean =
-    path.endsWith("/auth/login") ||
-        path.endsWith("/auth/register") ||
-        path.endsWith("/auth/refresh")
+private fun isPublicAuthPath(path: String): Boolean = path.endsWith("/auth/login") ||
+    path.endsWith("/auth/register") ||
+    path.endsWith("/auth/refresh")
 
 @Singleton
-class AuthInterceptor @Inject constructor(
-    private val tokenStore: TokenStore,
-) : Interceptor {
+class AuthInterceptor @Inject constructor(private val tokenStore: TokenStore) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val original = chain.request()
         if (isPublicAuthPath(original.url.encodedPath)) {
@@ -41,7 +38,7 @@ class AuthInterceptor @Inject constructor(
 @Singleton
 class TokenAuthenticator @Inject constructor(
     private val tokenStore: TokenStore,
-    private val authApiProvider: Provider<AuthApi>,
+    private val authApiProvider: Provider<AuthApi>
 ) : Authenticator {
     private val lock = Any()
 

@@ -24,9 +24,7 @@ interface TokenStore {
 }
 
 @Singleton
-class EncryptedTokenStore @Inject constructor(
-    @ApplicationContext context: Context,
-) : TokenStore {
+class EncryptedTokenStore @Inject constructor(@ApplicationContext context: Context) : TokenStore {
     private val prefs: SharedPreferences by lazy {
         val masterKey = MasterKey.Builder(context)
             .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
@@ -36,7 +34,7 @@ class EncryptedTokenStore @Inject constructor(
             PREFS_NAME,
             masterKey,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
         )
     }
 

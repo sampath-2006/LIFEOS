@@ -14,40 +14,38 @@ import kotlinx.coroutines.flow.StateFlow
 @Singleton
 class AuthRepository @Inject constructor(
     private val authApi: AuthApi,
-    private val tokenStore: TokenStore,
+    private val tokenStore: TokenStore
 ) {
     val isAuthenticated: StateFlow<Boolean> = tokenStore.isAuthenticated
 
-    suspend fun login(email: String, password: String): Result<UserProfileDto> =
-        runCatching {
-            val response = authApi.login(
-                LoginRequestDto(
-                    email = email.trim(),
-                    password = password,
-                    deviceInfo = "${Build.MANUFACTURER} ${Build.MODEL}",
-                ),
+    suspend fun login(email: String, password: String): Result<UserProfileDto> = runCatching {
+        val response = authApi.login(
+            LoginRequestDto(
+                email = email.trim(),
+                password = password,
+                deviceInfo = "${Build.MANUFACTURER} ${Build.MODEL}"
             )
-            tokenStore.saveTokens(response.tokens.accessToken, response.tokens.refreshToken)
-            response.user
-        }
+        )
+        tokenStore.saveTokens(response.tokens.accessToken, response.tokens.refreshToken)
+        response.user
+    }
 
     suspend fun register(
         email: String,
         password: String,
-        fullName: String,
-    ): Result<UserProfileDto> =
-        runCatching {
-            val response = authApi.register(
-                RegisterRequestDto(
-                    email = email.trim(),
-                    password = password,
-                    fullName = fullName.trim(),
-                    timezone = TimeZone.getDefault().id,
-                ),
+        fullName: String
+    ): Result<UserProfileDto> = runCatching {
+        val response = authApi.register(
+            RegisterRequestDto(
+                email = email.trim(),
+                password = password,
+                fullName = fullName.trim(),
+                timezone = TimeZone.getDefault().id
             )
-            tokenStore.saveTokens(response.tokens.accessToken, response.tokens.refreshToken)
-            response.user
-        }
+        )
+        tokenStore.saveTokens(response.tokens.accessToken, response.tokens.refreshToken)
+        response.user
+    }
 
     suspend fun fetchProfile(): Result<UserProfileDto> = runCatching { authApi.getMe() }
 
