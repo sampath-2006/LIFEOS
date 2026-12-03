@@ -489,6 +489,7 @@
             "title": "Category"
           },
           "content": {
+            "additionalProperties": true,
             "type": "object",
             "title": "Content"
           },

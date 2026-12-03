@@ -1,19 +1,18 @@
 """External provider integration and encrypted token store model (SDD §4, SEC-05)."""
 
 from datetime import UTC, datetime
-from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, Uuid
+from sqlalchemy import DateTime, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.core.database import Base, JSONVariant
+from app.core.database import JSONVariant, TenantScopedBase
 
 
 def _utcnow() -> datetime:
     return datetime.now(UTC)
 
 
-class IntegrationConnection(Base):
+class IntegrationConnection(TenantScopedBase):
     """User-scoped external provider connection with envelope-encrypted credentials."""
 
     __tablename__ = "integration_connections"
@@ -21,13 +20,6 @@ class IntegrationConnection(Base):
         UniqueConstraint("user_id", "provider", name="uq_integration_connections_user_provider"),
     )
 
-    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
-    user_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True),
-        ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
     provider: Mapped[str] = mapped_column(String(64), nullable=False)
     encrypted_tokens: Mapped[str] = mapped_column(Text, nullable=False)
     key_version: Mapped[str] = mapped_column(String(16), default="v1", nullable=False)

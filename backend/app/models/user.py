@@ -3,10 +3,10 @@
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String, UniqueConstraint, Uuid
+from sqlalchemy import Boolean, DateTime, String, UniqueConstraint, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.database import Base
+from app.core.database import Base, TenantScopedBase
 
 
 def _utcnow() -> datetime:
@@ -42,18 +42,11 @@ class User(Base):
     )
 
 
-class AuthSession(Base):
+class AuthSession(TenantScopedBase):
     """Server-tracked refresh token session supporting rotation & revocation (SEC-01)."""
 
     __tablename__ = "auth_sessions"
 
-    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
-    user_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True),
-        ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
     refresh_token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
     device_info: Mapped[str | None] = mapped_column(String(200), nullable=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
@@ -65,19 +58,12 @@ class AuthSession(Base):
     user: Mapped[User] = relationship(back_populates="sessions")
 
 
-class AgentState(Base):
+class AgentState(TenantScopedBase):
     """Per-user enable/disable state for each LIFEOS agent (FR-PA-20)."""
 
     __tablename__ = "agent_states"
     __table_args__ = (UniqueConstraint("user_id", "agent_key", name="uq_agent_states_user_agent"),)
 
-    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
-    user_id: Mapped[UUID] = mapped_column(
-        Uuid(as_uuid=True),
-        ForeignKey("users.id", ondelete="CASCADE"),
-        nullable=False,
-        index=True,
-    )
     agent_key: Mapped[str] = mapped_column(String(64), nullable=False)
     is_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(

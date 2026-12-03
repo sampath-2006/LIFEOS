@@ -2,8 +2,9 @@
 
 from collections.abc import AsyncGenerator
 from typing import Any
+from uuid import UUID, uuid4
 
-from sqlalchemy import JSON, MetaData
+from sqlalchemy import JSON, ForeignKey, MetaData, Uuid
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -11,7 +12,7 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.config import get_settings
 
@@ -30,6 +31,20 @@ class Base(DeclarativeBase):
     """Shared declarative base with deterministic constraint naming."""
 
     metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+class TenantScopedBase(Base):
+    """Abstract base for all user-owned models enforcing a non-null ``user_id`` FK (SEC-03)."""
+
+    __abstract__ = True
+
+    id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
+    user_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
 
 
 _engine: AsyncEngine | None = None

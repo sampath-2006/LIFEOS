@@ -1,15 +1,20 @@
 package com.lifeos.core.network
 
 import com.lifeos.core.auth.TokenStore
+import javax.inject.Inject
+import javax.inject.Provider
+import javax.inject.Singleton
 import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
 import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.Route
-import javax.inject.Inject
-import javax.inject.Provider
-import javax.inject.Singleton
+
+private fun isPublicAuthPath(path: String): Boolean =
+    path.endsWith("/auth/login") ||
+        path.endsWith("/auth/register") ||
+        path.endsWith("/auth/refresh")
 
 @Singleton
 class AuthInterceptor @Inject constructor(
@@ -17,11 +22,7 @@ class AuthInterceptor @Inject constructor(
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val original = chain.request()
-        val path = original.url.encodedPath
-        if (path.endsWith("/auth/login") ||
-            path.endsWith("/auth/register") ||
-            path.endsWith("/auth/refresh")
-        ) {
+        if (isPublicAuthPath(original.url.encodedPath)) {
             return chain.proceed(original)
         }
 
@@ -48,11 +49,7 @@ class TokenAuthenticator @Inject constructor(
         if (responseCount(response) >= MAX_RETRIES) {
             return null
         }
-        val path = response.request.url.encodedPath
-        if (path.endsWith("/auth/login") ||
-            path.endsWith("/auth/register") ||
-            path.endsWith("/auth/refresh")
-        ) {
+        if (isPublicAuthPath(response.request.url.encodedPath)) {
             return null
         }
 

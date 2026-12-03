@@ -82,7 +82,7 @@ sealed class ShellDestination(
     )
 }
 
-private val SHELL_DESTINATIONS = listOf(
+private val shellDestinations = listOf(
     ShellDestination.Chat,
     ShellDestination.Tasks,
     ShellDestination.Calendar,
@@ -114,7 +114,7 @@ fun LifeOsShell(
             NavigationBar {
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry?.destination
-                SHELL_DESTINATIONS.forEach { destination ->
+                shellDestinations.forEach { destination ->
                     val selected = currentDestination
                         ?.hierarchy
                         ?.any { it.route == destination.route } == true
@@ -148,7 +148,7 @@ fun LifeOsShell(
                 .fillMaxSize()
                 .padding(innerPadding),
         ) {
-            SHELL_DESTINATIONS.forEach { destination ->
+            shellDestinations.forEach { destination ->
                 composable(destination.route) {
                     if (destination == ShellDestination.Settings) {
                         SettingsShellScreen(

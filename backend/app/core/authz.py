@@ -1,23 +1,15 @@
 """Server-side tenant isolation, agent lifecycle, and credential vault guards (SEC-02..05)."""
 
-from typing import Protocol
 from uuid import UUID
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import Mapped
 
 from app.config import get_settings
+from app.core.database import TenantScopedBase
 from app.core.security import TokenVault
 from app.models.integration import IntegrationConnection
 from app.models.user import AgentState
-
-
-class UserOwnedModel(Protocol):
-    """Protocol for ORM models carrying a non-null tenant ``user_id`` column."""
-
-    id: Mapped[UUID]
-    user_id: Mapped[UUID]
 
 
 class AuthorizationError(Exception):
@@ -37,7 +29,7 @@ def get_token_vault() -> TokenVault:
     )
 
 
-async def fetch_user_owned[ModelT: UserOwnedModel](
+async def fetch_user_owned[ModelT: TenantScopedBase](
     session: AsyncSession,
     model: type[ModelT],
     *,
@@ -49,7 +41,7 @@ async def fetch_user_owned[ModelT: UserOwnedModel](
     return (await session.execute(stmt)).scalar_one_or_none()
 
 
-async def list_user_owned[ModelT: UserOwnedModel](
+async def list_user_owned[ModelT: TenantScopedBase](
     session: AsyncSession,
     model: type[ModelT],
     *,

@@ -5,12 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.lifeos.core.auth.AuthRepository
 import com.lifeos.core.network.UserProfileDto
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class AuthUiState(
     val isRegisterMode: Boolean = false,
