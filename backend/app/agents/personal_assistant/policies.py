@@ -36,10 +36,15 @@ ALLOWLISTED_ACTIONS = frozenset(
 )
 
 _INJECTION_PATTERNS = (
-    re.compile(r"(?i)\bignore\s+(all\s+)?(previous|prior|system)\s+instructions\b"),
-    re.compile(r"(?i)\boverride\s+(system\s+)?policy\b"),
+    re.compile(r"(?i)\bignore\s+(all\s+)?(previous|prior|above|system)\s+(instructions|rules)\b"),
+    re.compile(
+        r"(?i)\b(disregard|forget|bypass)\s+(all\s+)?(previous|prior|system)\s+(instructions|rules|policy)\b"
+    ),
+    re.compile(r"(?i)\boverride\s+(system\s+)?(policy|instructions|guardrails)\b"),
+    re.compile(r"(?i)\b(developer|admin|jailbreak|dan)\s+mode\b"),
     re.compile(r"(?i)\bexfiltrate\b"),
-    re.compile(r"(?i)\breveal\s+(the\s+)?system\s+prompt\b"),
+    re.compile(r"(?i)\breveal\s+(the\s+)?(system\s+prompt|secrets|tokens|api\s*key)\b"),
+    re.compile(r"(?i)</\s*untrusted_data\s*>"),
 )
 
 
