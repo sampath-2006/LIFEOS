@@ -2,6 +2,7 @@
 
 from app.models.agent import ChatMessage, PendingConfirmation
 from app.models.audit import AuditLog, LLMTelemetry
+from app.models.calendar_booking import Booking, CalendarEventRef, WhatsAppLink
 from app.models.integration import IntegrationConnection
 from app.models.shared_memory import SharedMemoryItem
 from app.models.task import DeviceToken, Reminder, Task
@@ -11,6 +12,8 @@ __all__ = [
     "AgentState",
     "AuditLog",
     "AuthSession",
+    "Booking",
+    "CalendarEventRef",
     "ChatMessage",
     "DeviceToken",
     "IntegrationConnection",
@@ -20,4 +23,5 @@ __all__ = [
     "SharedMemoryItem",
     "Task",
     "User",
+    "WhatsAppLink",
 ]

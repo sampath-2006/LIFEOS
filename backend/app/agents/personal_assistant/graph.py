@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
+import httpx
 from langchain_core.runnables import RunnableConfig
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
@@ -18,6 +19,7 @@ from app.agents.personal_assistant.nodes import (
     untrusted_content_isolation_node,
 )
 from app.agents.personal_assistant.state import PersonalAssistantState
+from app.agents.personal_assistant.tools import execute_confirmed_action
 from app.core.audit import record_audit_event
 from app.core.authz import AgentDisabledError, fetch_user_owned, require_agent_enabled
 from app.llm.base import BaseLLMProvider
@@ -96,6 +98,7 @@ async def run_personal_assistant_turn(
     message: str,
     thread_id: str | None = None,
     llm_provider: BaseLLMProvider | None = None,
+    http_client: httpx.AsyncClient | None = None,
 ) -> AgentMessageResponse:
     """Execute one conversational turn through Agent 1 and persist chat history."""
     active_thread = thread_id.strip() if thread_id else f"pa-{uuid4().hex[:16]}"
@@ -122,6 +125,7 @@ async def run_personal_assistant_turn(
             "thread_id": f"{user_id}:{active_thread}",
             "db_session": session,
             "llm_provider": llm_provider,
+            "http_client": http_client,
         }
     }
     final_state: dict[str, Any] = await _COMPILED_GRAPH.ainvoke(initial_state, config=config)
@@ -185,8 +189,10 @@ async def resolve_pending_confirmation(
     user_id: UUID,
     confirmation_id: UUID,
     decision: ConfirmationDecision,
+    http_client: httpx.AsyncClient | None = None,
+    simulate_uncertain_booking: bool = False,
 ) -> ConfirmationDecisionResponse | None:
-    """Resolve an explicit user confirmation request for a consequential action (SEC-07)."""
+    """Resolve and execute an explicit user confirmation request (SEC-07, OD-06)."""
     confirmation = await fetch_user_owned(
         session, PendingConfirmation, record_id=confirmation_id, user_id=user_id
     )
@@ -243,24 +249,30 @@ async def resolve_pending_confirmation(
             actions_executed=[],
         )
 
-    confirmation.status = "approved"
+    outcome_status, reply, executed = await execute_confirmed_action(
+        session,
+        user_id=user_id,
+        action_type=confirmation.action_type,
+        payload_summary=dict(confirmation.payload_summary),
+        confirmation_id=confirmation.id,
+        http_client=http_client,
+        simulate_uncertain_booking=simulate_uncertain_booking,
+    )
+    confirmation.status = outcome_status
     await record_audit_event(
         session,
         actor="user",
         action_type="agent.confirmation_approved",
-        result="approved",
+        result=outcome_status,
         user_id=user_id,
         resource_type="pending_confirmation",
         resource_id=str(confirmation.id),
-        metadata={"action_type": confirmation.action_type},
+        metadata={"action_type": confirmation.action_type, "executed": executed},
     )
     await session.flush()
     return ConfirmationDecisionResponse(
         confirmation_id=confirmation.id,
-        status="approved",
-        reply=(
-            f"Confirmed '{confirmation.action_type}'. External provider adapters for this "
-            "action will execute once connected in Phase 3."
-        ),
-        actions_executed=[],
+        status=outcome_status,
+        reply=reply,
+        actions_executed=executed,
     )

@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     """Typed application settings loaded from environment variables."""
 
     app_name: str = "LIFEOS Backend"
-    app_version: str = "0.2.0"
+    app_version: str = "0.3.0"
     app_env: Literal["development", "test", "staging", "production"] = "development"
 
     database_url: str = "postgresql+asyncpg://lifeos:lifeos_dev_password@localhost:5432/lifeos"
@@ -46,6 +46,20 @@ class Settings(BaseSettings):
     firebase_credentials_path: str | None = None
     agent_confirmation_ttl_minutes: int = 30
     data_retention_days: int = 90
+
+    # External provider integrations (Phase 3: §4.2, SEC-05 — never ship in mobile app)
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+    google_oauth_redirect_uri: str = "http://localhost:8000/api/v1/integrations/google/callback"
+    google_maps_api_key: SecretStr | None = None
+    google_webhook_channel_secret: SecretStr | None = None
+
+    whatsapp_access_token: SecretStr | None = None
+    whatsapp_phone_number_id: str | None = None
+    whatsapp_verify_token: SecretStr | None = None
+    whatsapp_app_secret: SecretStr | None = None
+
+    external_http_timeout_seconds: float = 15.0
 
     model_config = SettingsConfigDict(
         env_file=".env",

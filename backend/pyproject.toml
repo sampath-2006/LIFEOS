@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lifeos-backend"
-version = "0.2.0"
+version = "0.3.0"
 description = "LIFEOS Personal Multi-Agent AI Ecosystem — Backend Modular Monolith"
 requires-python = ">=3.12"
 dependencies = [
@@ -30,6 +30,8 @@ dependencies = [
     "redis>=5.2.0,<8.0.0",
     "arq>=0.26.0,<1.0.0",
     "firebase-admin>=6.6.0,<8.0.0",
+    "google-auth>=2.36.0,<3.0.0",
+    "google-api-python-client>=2.154.0,<3.0.0",
     "tzdata>=2024.1",
 ]
 
@@ -66,7 +68,7 @@ warn_unused_configs = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["pgvector.*", "argon2.*", "arq.*", "firebase_admin.*"]
+module = ["pgvector.*", "argon2.*", "arq.*", "firebase_admin.*", "googleapiclient.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

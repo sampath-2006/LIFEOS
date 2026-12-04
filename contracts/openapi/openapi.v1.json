@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "LIFEOS Backend",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "paths": {
     "/healthz": {
@@ -946,6 +946,551 @@
           }
         ]
       }
+    },
+    "/api/v1/integrations/status": {
+      "get": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "Get Integration Status",
+        "description": "Return Integration Center status for the authenticated user without secrets (\u00a74.3).",
+        "operationId": "get_integration_status_api_v1_integrations_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IntegrationStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/integrations/{provider}/connect": {
+      "post": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "Initiate Provider Connect",
+        "description": "Initiate OAuth 2.0 PKCE authorization for a supported external provider.",
+        "operationId": "initiate_provider_connect_api_v1_integrations__provider__connect_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Provider"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthConnectResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "Disconnect Provider",
+        "description": "Disconnect a provider and remove its encrypted credentials for this user (SEC-06).",
+        "operationId": "disconnect_provider_api_v1_integrations__provider__connect_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Provider"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/{provider}/callback": {
+      "get": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "Complete Provider Callback",
+        "description": "Complete Google OAuth callback, encrypting tokens in backend TokenVault (SEC-05).",
+        "operationId": "complete_provider_callback_api_v1_integrations__provider__callback_get",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Provider"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Code"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "title": "State"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OAuthCallbackResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/integrations/whatsapp/link": {
+      "post": {
+        "tags": [
+          "integrations"
+        ],
+        "summary": "Link Whatsapp Number",
+        "description": "Link an E.164 WhatsApp phone number to the authenticated user (OD-03, SEC-03).",
+        "operationId": "link_whatsapp_number_api_v1_integrations_whatsapp_link_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsAppLinkRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppLinkResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/calendar/events": {
+      "get": {
+        "tags": [
+          "calendar"
+        ],
+        "summary": "Get Calendar Events",
+        "description": "Return user-scoped synced calendar events (optionally triggering live sync).",
+        "operationId": "get_calendar_events_api_v1_calendar_events_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "sync",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Sync"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CalendarEventResponse"
+                  },
+                  "title": "Response Get Calendar Events Api V1 Calendar Events Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/calendar/calendars": {
+      "get": {
+        "tags": [
+          "calendar"
+        ],
+        "summary": "List Available Calendars",
+        "description": "List Google calendars available under the user's connected account (OD-07).",
+        "operationId": "list_available_calendars_api_v1_calendar_calendars_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CalendarInfoResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Available Calendars Api V1 Calendar Calendars Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "patch": {
+        "tags": [
+          "calendar"
+        ],
+        "summary": "Update Selected Calendars",
+        "description": "Select which Google calendars are included in reads and conflict detection (OD-07).",
+        "operationId": "update_selected_calendars_api_v1_calendar_calendars_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectedCalendarsUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Update Selected Calendars Api V1 Calendar Calendars Patch"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/webhooks/whatsapp": {
+      "get": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Verify Whatsapp Webhook",
+        "description": "Respond to Meta WhatsApp webhook subscription verification challenge.",
+        "operationId": "verify_whatsapp_webhook_api_v1_webhooks_whatsapp_get",
+        "parameters": [
+          {
+            "name": "hub.mode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Hub.Mode"
+            }
+          },
+          {
+            "name": "hub.verify_token",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Hub.Verify Token"
+            }
+          },
+          {
+            "name": "hub.challenge",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Hub.Challenge"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Receive Whatsapp Webhook",
+        "description": "Verify Meta signature, map sender phone -> LIFEOS user, and run Agent 1 (OD-03).",
+        "operationId": "receive_whatsapp_webhook_api_v1_webhooks_whatsapp_post",
+        "parameters": [
+          {
+            "name": "x-hub-signature-256",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Hub-Signature-256"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Receive Whatsapp Webhook Api V1 Webhooks Whatsapp Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/{provider}": {
+      "post": {
+        "tags": [
+          "webhooks"
+        ],
+        "summary": "Receive Provider Webhook",
+        "description": "Receive Google Calendar/Gmail watch push notifications and verify channel token.",
+        "operationId": "receive_provider_webhook_api_v1_webhooks__provider__post",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Provider"
+            }
+          },
+          {
+            "name": "x-goog-channel-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Goog-Channel-Id"
+            }
+          },
+          {
+            "name": "x-goog-channel-token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Goog-Channel-Token"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Receive Provider Webhook Api V1 Webhooks  Provider  Post"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1075,6 +1620,159 @@
         ],
         "title": "AuthResponse",
         "description": "Combined auth token pair and user profile returned on register/login."
+      },
+      "CalendarEventResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "provider_calendar_id": {
+            "type": "string",
+            "title": "Provider Calendar Id"
+          },
+          "provider_event_id": {
+            "type": "string",
+            "title": "Provider Event Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "start_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Start At"
+          },
+          "end_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "End At"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone"
+          },
+          "location": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location"
+          },
+          "attendees": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Attendees"
+          },
+          "meeting_link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meeting Link"
+          },
+          "recurrence_rule": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recurrence Rule"
+          },
+          "provenance": {
+            "type": "string",
+            "title": "Provenance"
+          },
+          "sync_state": {
+            "type": "string",
+            "title": "Sync State"
+          },
+          "last_synced_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Synced At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "provider",
+          "provider_calendar_id",
+          "provider_event_id",
+          "title",
+          "description",
+          "start_at",
+          "end_at",
+          "timezone",
+          "location",
+          "attendees",
+          "meeting_link",
+          "recurrence_rule",
+          "provenance",
+          "sync_state",
+          "last_synced_at"
+        ],
+        "title": "CalendarEventResponse",
+        "description": "Calendar event DTO returned by /api/v1/calendar/events."
+      },
+      "CalendarInfoResponse": {
+        "properties": {
+          "calendar_id": {
+            "type": "string",
+            "title": "Calendar Id"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "primary": {
+            "type": "boolean",
+            "title": "Primary",
+            "default": false
+          },
+          "selected": {
+            "type": "boolean",
+            "title": "Selected",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "calendar_id",
+          "summary"
+        ],
+        "title": "CalendarInfoResponse",
+        "description": "Available Google calendar summary for multi-calendar selection (OD-07)."
       },
       "ChatMessageResponse": {
         "properties": {
@@ -1270,6 +1968,158 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "IntegrationStatusItem": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "health_status": {
+            "type": "string",
+            "title": "Health Status"
+          },
+          "granted_scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Granted Scopes"
+          },
+          "selected_calendars": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Selected Calendars"
+          },
+          "supported_operations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Supported Operations"
+          },
+          "last_sync_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Sync At"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error"
+          },
+          "last_operation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Operation"
+          },
+          "last_http_method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Http Method"
+          },
+          "last_http_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Http Status"
+          },
+          "last_latency_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Latency Ms"
+          },
+          "rate_limit_remaining": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate Limit Remaining"
+          },
+          "watch_expires_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Watch Expires At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "health_status",
+          "granted_scopes",
+          "selected_calendars",
+          "supported_operations",
+          "last_sync_at",
+          "last_error"
+        ],
+        "title": "IntegrationStatusItem",
+        "description": "Safe API Integration Center status item (SDD \u00a74.3 \u2014 never includes secrets/tokens)."
+      },
+      "IntegrationStatusResponse": {
+        "properties": {
+          "integrations": {
+            "items": {
+              "$ref": "#/components/schemas/IntegrationStatusItem"
+            },
+            "type": "array",
+            "title": "Integrations"
+          }
+        },
+        "type": "object",
+        "required": [
+          "integrations"
+        ],
+        "title": "IntegrationStatusResponse",
+        "description": "API Integration Center response listing configured & connected providers."
+      },
       "IntegrationSummaryExport": {
         "properties": {
           "provider": {
@@ -1367,6 +2217,57 @@
         ],
         "title": "LogoutRequest",
         "description": "Logout / refresh session revocation payload."
+      },
+      "OAuthCallbackResponse": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "health_status": {
+            "type": "string",
+            "title": "Health Status"
+          },
+          "granted_scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Granted Scopes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "health_status",
+          "granted_scopes"
+        ],
+        "title": "OAuthCallbackResponse",
+        "description": "Result of completing an OAuth 2.0 provider connection."
+      },
+      "OAuthConnectResponse": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "authorization_url": {
+            "type": "string",
+            "title": "Authorization Url"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "authorization_url",
+          "state"
+        ],
+        "title": "OAuthConnectResponse",
+        "description": "OAuth 2.0 PKCE authorization initiation payload."
       },
       "PendingConfirmationCard": {
         "properties": {
@@ -1660,6 +2561,25 @@
         "type": "object",
         "title": "ReminderUpdateRequest",
         "description": "Update a pending reminder schedule, title, or urgency (FR-PA-09)."
+      },
+      "SelectedCalendarsUpdateRequest": {
+        "properties": {
+          "calendar_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 25,
+            "minItems": 1,
+            "title": "Calendar Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "calendar_ids"
+        ],
+        "title": "SelectedCalendarsUpdateRequest",
+        "description": "Update which Google calendars are active for reads and conflict detection (OD-07)."
       },
       "SharedMemoryExportItem": {
         "properties": {
@@ -2206,6 +3126,77 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WhatsAppLinkRequest": {
+        "properties": {
+          "wa_phone_number": {
+            "type": "string",
+            "maxLength": 32,
+            "minLength": 7,
+            "title": "Wa Phone Number"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "wa_phone_number"
+        ],
+        "title": "WhatsAppLinkRequest",
+        "description": "Link an E.164 WhatsApp phone number to the authenticated LIFEOS user (OD-03)."
+      },
+      "WhatsAppLinkResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "wa_phone_number": {
+            "type": "string",
+            "title": "Wa Phone Number"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "is_verified": {
+            "type": "boolean",
+            "title": "Is Verified"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "wa_phone_number",
+          "display_name",
+          "is_verified",
+          "created_at"
+        ],
+        "title": "WhatsAppLinkResponse",
+        "description": "Verified WhatsApp phone link DTO."
       }
     },
     "securitySchemes": {

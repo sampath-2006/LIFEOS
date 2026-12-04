@@ -277,3 +277,119 @@ class ConfirmationDecisionResponse(BaseModel):
     status: str
     reply: str
     actions_executed: list[str] = Field(default_factory=list)
+
+
+class IntegrationStatusItem(BaseModel):
+    """Safe API Integration Center status item (SDD §4.3 — never includes secrets/tokens)."""
+
+    provider: str
+    health_status: str
+    granted_scopes: list[str]
+    selected_calendars: list[str]
+    supported_operations: list[str]
+    last_sync_at: datetime | None
+    last_error: str | None
+    last_operation: str | None = None
+    last_http_method: str | None = None
+    last_http_status: int | None = None
+    last_latency_ms: int | None = None
+    rate_limit_remaining: int | None = None
+    watch_expires_at: datetime | None = None
+
+
+class IntegrationStatusResponse(BaseModel):
+    """API Integration Center response listing configured & connected providers."""
+
+    integrations: list[IntegrationStatusItem]
+
+
+class OAuthConnectResponse(BaseModel):
+    """OAuth 2.0 PKCE authorization initiation payload."""
+
+    provider: str
+    authorization_url: str
+    state: str
+
+
+class OAuthCallbackResponse(BaseModel):
+    """Result of completing an OAuth 2.0 provider connection."""
+
+    provider: str
+    health_status: str
+    granted_scopes: list[str]
+
+
+class WhatsAppLinkRequest(BaseModel):
+    """Link an E.164 WhatsApp phone number to the authenticated LIFEOS user (OD-03)."""
+
+    wa_phone_number: str = Field(min_length=7, max_length=32)
+    display_name: str | None = Field(default=None, max_length=120)
+
+
+class WhatsAppLinkResponse(BaseModel):
+    """Verified WhatsApp phone link DTO."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    wa_phone_number: str
+    display_name: str | None
+    is_verified: bool
+    created_at: datetime
+
+
+class CalendarEventResponse(BaseModel):
+    """Calendar event DTO returned by /api/v1/calendar/events."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    provider: str
+    provider_calendar_id: str
+    provider_event_id: str
+    title: str
+    description: str | None
+    start_at: datetime
+    end_at: datetime
+    timezone: str
+    location: str | None
+    attendees: list[str]
+    meeting_link: str | None
+    recurrence_rule: str | None
+    provenance: str
+    sync_state: str
+    last_synced_at: datetime
+
+
+class CalendarInfoResponse(BaseModel):
+    """Available Google calendar summary for multi-calendar selection (OD-07)."""
+
+    calendar_id: str
+    summary: str
+    primary: bool = False
+    selected: bool = False
+
+
+class SelectedCalendarsUpdateRequest(BaseModel):
+    """Update which Google calendars are active for reads and conflict detection (OD-07)."""
+
+    calendar_ids: list[str] = Field(min_length=1, max_length=25)
+
+
+class BookingResponse(BaseModel):
+    """Appointment booking status DTO distinguishing confirmed vs. uncertain outcomes."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    provider: str
+    venue_name: str
+    venue_place_id: str | None
+    category: str
+    scheduled_at: datetime
+    party_size: int
+    status: str
+    confirmation_ref: str | None
+    provider_terms: str | None
+    last_error: str | None
+    created_at: datetime

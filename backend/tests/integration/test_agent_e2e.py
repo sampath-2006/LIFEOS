@@ -137,8 +137,9 @@ async def test_agent_task_creation_clarification_confirmation_and_toggle(
         app.dependency_overrides[get_agent_llm_provider] = lambda: _FakeLLMProvider(
             IntentExtractionResult(
                 intent="send_email",
-                title="Weekly report",
-                description="Send weekly report to manager@example.com",
+                recipient="manager@example.com",
+                subject="Weekly report",
+                email_body="Here is the weekly report.",
             )
         )
         conf_resp = await client.post(
@@ -160,14 +161,14 @@ async def test_agent_task_creation_clarification_confirmation_and_toggle(
         )
         assert other_approve.status_code == 404
 
-        # User A approves confirmation
-        approve_resp = await client.post(
+        # User A rejects confirmation
+        reject_resp = await client.post(
             f"/api/v1/agents/personal-assistant/confirmations/{conf_id}",
-            json={"decision": "approve"},
+            json={"decision": "reject"},
             headers=headers,
         )
-        assert approve_resp.status_code == 200
-        assert approve_resp.json()["status"] == "approved"
+        assert reject_resp.status_code == 200
+        assert reject_resp.json()["status"] == "rejected"
 
         # 4. Thread history persisted cleanly
         hist_resp = await client.get(

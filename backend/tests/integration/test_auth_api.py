@@ -155,6 +155,9 @@ def test_alembic_upgrade_and_downgrade(tmp_path: Path) -> None:
         "device_tokens",
         "chat_messages",
         "pending_confirmations",
+        "calendar_event_refs",
+        "bookings",
+        "whatsapp_links",
     }.issubset(tables)
     sync_engine.dispose()
 

@@ -15,9 +15,17 @@ AgentIntent = Literal[
     "list_reminders",
     "cancel_reminder",
     "save_memory",
-    "send_email",
-    "book_appointment",
+    "calendar_read",
+    "calendar_create",
+    "reschedule_calendar_event",
     "delete_calendar_event",
+    "email_search",
+    "email_draft",
+    "send_email",
+    "discover_appointments",
+    "book_appointment",
+    "cancel_booking",
+    "daily_weekly_plan",
     "smalltalk",
     "unsupported",
 ]
@@ -39,6 +47,26 @@ class IntentExtractionResult(BaseModel):
     is_urgent: bool = False
     memory_key: str | None = None
     memory_value: str | None = None
+
+    # Phase 3 Calendar, Email, Discovery, Booking & Planning slots
+    calendar_id: str | None = None
+    event_id: str | None = None
+    start_at_iso: str | None = None
+    end_at_iso: str | None = None
+    attendees: list[str] = Field(default_factory=list)
+
+    recipient: str | None = None
+    subject: str | None = None
+    email_body: str | None = None
+    email_query: str | None = None
+
+    venue_query: str | None = None
+    venue_name: str | None = None
+    venue_place_id: str | None = None
+    party_size: int = 1
+    confirmation_ref: str | None = None
+    plan_horizon: Literal["daily", "weekly"] = "daily"
+
     missing_fields: list[str] = Field(default_factory=list)
     clarification_question: str | None = None
     reply_text: str | None = None

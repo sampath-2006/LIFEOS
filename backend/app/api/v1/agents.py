@@ -3,6 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -36,12 +37,18 @@ def get_agent_llm_provider() -> BaseLLMProvider:
     return get_llm_provider(tier="fast")
 
 
+def get_external_http_client() -> httpx.AsyncClient | None:
+    """FastAPI dependency allowing injection of a test HTTPX client for provider calls."""
+    return None
+
+
 @router.post("/messages", response_model=AgentMessageResponse)
 async def send_agent_message(
     payload: AgentMessageRequest,
     current_user: Annotated[User, Depends(get_current_user)],
     session: Annotated[AsyncSession, Depends(get_db_session)],
     llm_provider: Annotated[BaseLLMProvider, Depends(get_agent_llm_provider)],
+    http_client: Annotated[httpx.AsyncClient | None, Depends(get_external_http_client)],
 ) -> AgentMessageResponse:
     """Send a conversational message to Agent 1 and receive reply/clarification/confirmation."""
     return await run_personal_assistant_turn(
@@ -50,6 +57,7 @@ async def send_agent_message(
         message=payload.message,
         thread_id=payload.thread_id,
         llm_provider=llm_provider,
+        http_client=http_client,
     )
 
 
@@ -73,6 +81,7 @@ async def decide_confirmation(
     payload: ConfirmationDecisionRequest,
     current_user: Annotated[User, Depends(get_current_user)],
     session: Annotated[AsyncSession, Depends(get_db_session)],
+    http_client: Annotated[httpx.AsyncClient | None, Depends(get_external_http_client)],
 ) -> ConfirmationDecisionResponse:
     """Approve or reject a pending consequential action scoped to the authenticated user."""
     result = await resolve_pending_confirmation(
@@ -80,6 +89,7 @@ async def decide_confirmation(
         user_id=current_user.id,
         confirmation_id=confirmation_id,
         decision=payload.decision,
+        http_client=http_client,
     )
     if result is None:
         raise HTTPException(

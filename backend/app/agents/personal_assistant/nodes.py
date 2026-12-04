@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
+import httpx
 from langchain_core.runnables import RunnableConfig
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -40,6 +41,12 @@ def _get_llm(config: RunnableConfig) -> BaseLLMProvider:
     if isinstance(provider, BaseLLMProvider):
         return provider
     return get_llm_provider(tier="fast")
+
+
+def _get_http_client(config: RunnableConfig) -> httpx.AsyncClient | None:
+    configurable = config.get("configurable", {})
+    client = configurable.get("http_client")
+    return client if isinstance(client, httpx.AsyncClient) else None
 
 
 async def guardrail_lifecycle_node(
@@ -208,6 +215,18 @@ async def policy_confirmation_gate_node(
         "action_type": intent,
         "title": extracted.get("title"),
         "description": extracted.get("description"),
+        "recipient": extracted.get("recipient"),
+        "subject": extracted.get("subject"),
+        "email_body": extracted.get("email_body"),
+        "calendar_id": extracted.get("calendar_id"),
+        "event_id": extracted.get("event_id"),
+        "start_at_iso": extracted.get("start_at_iso"),
+        "end_at_iso": extracted.get("end_at_iso"),
+        "venue_name": extracted.get("venue_name"),
+        "venue_place_id": extracted.get("venue_place_id"),
+        "scheduled_at_iso": extracted.get("scheduled_at_iso"),
+        "party_size": extracted.get("party_size"),
+        "confirmation_ref": extracted.get("confirmation_ref"),
     }
     confirmation = PendingConfirmation(
         user_id=user_id,
@@ -258,6 +277,7 @@ async def idempotent_execution_audit_node(
         intent=intent,
         entities=extracted,
         idempotency_seed=state["idempotency_seed"],
+        http_client=_get_http_client(config),
     )
 
     if actions:

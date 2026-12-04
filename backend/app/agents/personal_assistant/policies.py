@@ -23,6 +23,12 @@ ALLOWLISTED_ACTIONS = frozenset(
         "list_reminders",
         "cancel_reminder",
         "save_memory",
+        "calendar_read",
+        "calendar_create",
+        "email_search",
+        "email_draft",
+        "discover_appointments",
+        "daily_weekly_plan",
         "smalltalk",
         "unsupported",
         *CONSEQUENTIAL_ACTIONS,
@@ -78,4 +84,41 @@ def validate_missing_slots(intent: str, entities: dict[str, object]) -> list[str
     elif intent == "save_memory":
         if not entities.get("memory_key") or not entities.get("memory_value"):
             missing.append("memory_key_and_value")
+    elif intent == "calendar_create":
+        if not entities.get("title"):
+            missing.append("title")
+        if not entities.get("start_at_iso"):
+            missing.append("start_at")
+        if not entities.get("end_at_iso"):
+            missing.append("end_at")
+    elif intent == "reschedule_calendar_event":
+        if not entities.get("event_id") and not entities.get("title"):
+            missing.append("event_id_or_title")
+        if not entities.get("start_at_iso"):
+            missing.append("start_at")
+        if not entities.get("end_at_iso"):
+            missing.append("end_at")
+    elif intent == "delete_calendar_event":
+        if not entities.get("event_id") and not entities.get("title"):
+            missing.append("event_id_or_title")
+    elif intent == "email_search":
+        if not entities.get("email_query"):
+            missing.append("email_query")
+    elif intent in {"email_draft", "send_email"}:
+        if not entities.get("recipient"):
+            missing.append("recipient")
+        if not entities.get("subject"):
+            missing.append("subject")
+        if not entities.get("email_body"):
+            missing.append("email_body")
+    elif intent == "discover_appointments":
+        if not entities.get("venue_query"):
+            missing.append("venue_query")
+    elif intent == "book_appointment":
+        if not entities.get("venue_name"):
+            missing.append("venue_name")
+        if not entities.get("scheduled_at_iso"):
+            missing.append("scheduled_at")
+    elif intent == "cancel_booking" and not entities.get("confirmation_ref"):
+        missing.append("confirmation_ref")
     return missing
