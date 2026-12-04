@@ -121,7 +121,7 @@ async def test_reminders_idempotency_quiet_hours_and_fcm_delivery(
             "scheduled_at": scheduled,
             "channel": "fcm",
             "is_urgent": False,
-            "idempotency_key": "idem-water-plants-1",
+            "idempotency_key": "idem-1111-1111",
         },
         headers=headers,
     )
@@ -132,7 +132,7 @@ async def test_reminders_idempotency_quiet_hours_and_fcm_delivery(
             "scheduled_at": scheduled,
             "channel": "fcm",
             "is_urgent": False,
-            "idempotency_key": "idem-water-plants-1",
+            "idempotency_key": "idem-1111-1111",
         },
         headers=headers,
     )

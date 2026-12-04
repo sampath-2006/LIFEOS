@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Allow benign non-secret idempotency_key test fixture in Phase 2 test history"
+regexes = [
+  '''idem-water-plants-1''',
+]
