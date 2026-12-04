@@ -16,21 +16,26 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.NotificationsOff
-import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.lifeos.ui.theme.GlassCard
+import com.lifeos.ui.theme.GlassTextField
+import com.lifeos.ui.theme.LifeOsColors
+import com.lifeos.ui.theme.StatusPill
 
 @Composable
 fun TasksScreen(viewModel: TasksViewModel, modifier: Modifier = Modifier) {
@@ -43,18 +48,22 @@ fun TasksScreen(viewModel: TasksViewModel, modifier: Modifier = Modifier) {
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .padding(16.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item {
-            Text(text = "Tasks", style = MaterialTheme.typography.titleLarge)
-            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Tasks",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = LifeOsColors.TextPrimary
+            )
+            Spacer(modifier = Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
+                GlassTextField(
                     value = state.newTaskTitle,
                     onValueChange = viewModel::onNewTaskTitleChanged,
-                    placeholder = { Text("Add a task...") },
-                    singleLine = true,
+                    label = "Add a task...",
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -62,36 +71,51 @@ fun TasksScreen(viewModel: TasksViewModel, modifier: Modifier = Modifier) {
                     onClick = viewModel::addTask,
                     modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Add task")
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = "Add task",
+                        tint = LifeOsColors.AccentTeal
+                    )
                 }
             }
         }
 
         items(state.tasks, key = { "task-${it.id}" }) { task ->
-            Card(modifier = Modifier.fillMaxWidth()) {
+            GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 12.dp) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Checkbox(
                         checked = task.status == "done",
-                        onCheckedChange = { viewModel.toggleTaskDone(task) }
+                        onCheckedChange = { viewModel.toggleTaskDone(task) },
+                        colors = CheckboxDefaults.colors(
+                            checkedColor = LifeOsColors.AccentTeal,
+                            uncheckedColor = LifeOsColors.BorderGlass,
+                            checkmarkColor = LifeOsColors.BackgroundDeep
+                        )
                     )
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(text = task.title, style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            text = "${task.priority} • ${task.status}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = task.title,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = LifeOsColors.TextPrimary
                         )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            StatusPill(text = task.priority, isActive = task.priority == "high")
+                            StatusPill(text = task.status, isActive = task.status == "done")
+                        }
                     }
                     IconButton(
                         onClick = { viewModel.deleteTask(task.id) },
                         modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                     ) {
-                        Icon(Icons.Default.DeleteOutline, contentDescription = "Delete task")
+                        Icon(
+                            Icons.Default.DeleteOutline,
+                            contentDescription = "Delete task",
+                            tint = LifeOsColors.TextSecondary
+                        )
                     }
                 }
             }
@@ -99,14 +123,18 @@ fun TasksScreen(viewModel: TasksViewModel, modifier: Modifier = Modifier) {
 
         item {
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = "Reminders", style = MaterialTheme.typography.titleLarge)
-            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Reminders",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = LifeOsColors.TextPrimary
+            )
+            Spacer(modifier = Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
+                GlassTextField(
                     value = state.newReminderTitle,
                     onValueChange = viewModel::onNewReminderTitleChanged,
-                    placeholder = { Text("Remind me in 15 min...") },
-                    singleLine = true,
+                    label = "Remind me in 15 min...",
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -114,37 +142,55 @@ fun TasksScreen(viewModel: TasksViewModel, modifier: Modifier = Modifier) {
                     onClick = { viewModel.addQuickReminder() },
                     modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
                 ) {
-                    Icon(Icons.Default.Add, contentDescription = "Schedule reminder")
+                    Icon(
+                        Icons.Default.Add,
+                        contentDescription = "Schedule reminder",
+                        tint = LifeOsColors.AccentTeal
+                    )
                 }
             }
+            Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("Urgent (bypass quiet hours)", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Urgent (bypass quiet hours)",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LifeOsColors.TextSecondary
+                )
                 Switch(
                     checked = state.isUrgentReminder,
-                    onCheckedChange = viewModel::onUrgentChanged
+                    onCheckedChange = viewModel::onUrgentChanged,
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = LifeOsColors.TextPrimary,
+                        checkedTrackColor = LifeOsColors.AccentTeal
+                    )
                 )
             }
         }
 
         items(state.reminders, key = { "rem-${it.id}" }) { reminder ->
-            Card(modifier = Modifier.fillMaxWidth()) {
+            GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 12.dp) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(text = reminder.title, style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            text = "${reminder.channel} • ${reminder.status}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            text = reminder.title,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = LifeOsColors.TextPrimary
                         )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            StatusPill(text = reminder.channel.uppercase(), isActive = true)
+                            StatusPill(
+                                text = reminder.status,
+                                isActive = reminder.status == "sent"
+                            )
+                        }
                     }
                     if (reminder.status == "pending") {
                         IconButton(
@@ -153,7 +199,8 @@ fun TasksScreen(viewModel: TasksViewModel, modifier: Modifier = Modifier) {
                         ) {
                             Icon(
                                 Icons.Default.NotificationsOff,
-                                contentDescription = "Cancel reminder"
+                                contentDescription = "Cancel reminder",
+                                tint = LifeOsColors.TextSecondary
                             )
                         }
                     }
@@ -165,7 +212,7 @@ fun TasksScreen(viewModel: TasksViewModel, modifier: Modifier = Modifier) {
             item {
                 Text(
                     text = state.errorMessage.orEmpty(),
-                    color = MaterialTheme.colorScheme.error,
+                    color = LifeOsColors.ErrorRed,
                     style = MaterialTheme.typography.bodySmall
                 )
             }

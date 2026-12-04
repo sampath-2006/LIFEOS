@@ -1,32 +1,33 @@
 package com.lifeos.feature.shell
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,53 +38,30 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.lifeos.feature.auth.AuthViewModel
+import com.lifeos.feature.calendar.CalendarScreen
+import com.lifeos.feature.calendar.CalendarViewModel
 import com.lifeos.feature.chat.ChatScreen
 import com.lifeos.feature.chat.ChatViewModel
+import com.lifeos.feature.integrations.IntegrationsScreen
+import com.lifeos.feature.integrations.IntegrationsViewModel
 import com.lifeos.feature.settings.SettingsScreen
 import com.lifeos.feature.settings.SettingsViewModel
 import com.lifeos.feature.tasks.TasksScreen
 import com.lifeos.feature.tasks.TasksViewModel
+import com.lifeos.ui.theme.LifeOsBackdrop
+import com.lifeos.ui.theme.LifeOsColors
+import com.lifeos.ui.theme.LifeOsLogoMark
 
-sealed class ShellDestination(
-    val route: String,
-    val label: String,
-    val icon: ImageVector,
-    val summary: String
-) {
-    data object Chat : ShellDestination(
-        route = "chat",
-        label = "Chat",
-        icon = Icons.Default.ChatBubbleOutline,
-        summary = "Conversational Personal Assistant & voice controls."
-    )
+sealed class ShellDestination(val route: String, val label: String, val icon: ImageVector) {
+    data object Chat : ShellDestination("chat", "Chat", Icons.Default.ChatBubbleOutline)
 
-    data object Tasks : ShellDestination(
-        route = "tasks",
-        label = "Tasks",
-        icon = Icons.Default.CheckCircleOutline,
-        summary = "Tasks and reminders management."
-    )
+    data object Tasks : ShellDestination("tasks", "Tasks", Icons.Default.CheckCircleOutline)
 
-    data object Calendar : ShellDestination(
-        route = "calendar",
-        label = "Calendar",
-        icon = Icons.Default.CalendarMonth,
-        summary = "Multi-calendar schedule overview & conflict alerts (Phase 3)."
-    )
+    data object Calendar : ShellDestination("calendar", "Calendar", Icons.Default.CalendarMonth)
 
-    data object Integrations : ShellDestination(
-        route = "integrations",
-        label = "Connect",
-        icon = Icons.Default.Extension,
-        summary = "API Integration Center for Google, Maps, and WhatsApp (Phase 3)."
-    )
+    data object Integrations : ShellDestination("integrations", "Connect", Icons.Default.Extension)
 
-    data object Settings : ShellDestination(
-        route = "settings",
-        label = "Settings",
-        icon = Icons.Default.Settings,
-        summary = "Account profile, Agent 1 toggle, and privacy controls."
-    )
+    data object Settings : ShellDestination("settings", "Settings", Icons.Default.Settings)
 }
 
 private val shellDestinations = listOf(
@@ -99,102 +77,116 @@ private val shellDestinations = listOf(
 fun LifeOsShell(authViewModel: AuthViewModel, modifier: Modifier = Modifier) {
     val navController = rememberNavController()
     val uiState by authViewModel.uiState.collectAsStateWithLifecycle()
+    val isAgentEnabled = uiState.currentUser
+        ?.agentStates
+        ?.firstOrNull { it.agentKey == "personal_assistant" }
+        ?.isEnabled ?: true
 
     LaunchedEffect(Unit) {
         authViewModel.loadProfileIfNeeded()
     }
 
-    Scaffold(
-        modifier = modifier.fillMaxSize(),
-        topBar = {
-            TopAppBar(
-                title = { Text("LIFEOS Personal Assistant") }
-            )
-        },
-        bottomBar = {
-            NavigationBar {
-                val navBackStackEntry by navController.currentBackStackEntryAsState()
-                val currentDestination = navBackStackEntry?.destination
-                shellDestinations.forEach { destination ->
-                    val selected =
-                        currentDestination
-                            ?.hierarchy
-                            ?.any { it.route == destination.route } == true
-                    NavigationBarItem(
-                        icon = {
-                            Icon(
-                                imageVector = destination.icon,
-                                contentDescription = destination.label
+    LifeOsBackdrop(modifier = modifier) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                        titleContentColor = LifeOsColors.TextPrimary
+                    ),
+                    title = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            LifeOsLogoMark(size = 28.dp)
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = "LIFEOS",
+                                fontWeight = FontWeight.Bold,
+                                color = LifeOsColors.TextPrimary
                             )
-                        },
-                        label = { Text(destination.label) },
-                        selected = selected,
-                        onClick = {
-                            navController.navigate(destination.route) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    saveState = true
-                                }
-                                launchSingleTop = true
-                                restoreState = true
-                            }
                         }
-                    )
+                    }
+                )
+            },
+            bottomBar = {
+                NavigationBar(
+                    containerColor = LifeOsColors.BackgroundDeep.copy(alpha = 0.92f),
+                    contentColor = LifeOsColors.TextPrimary
+                ) {
+                    val navBackStackEntry by navController.currentBackStackEntryAsState()
+                    val currentDestination = navBackStackEntry?.destination
+                    shellDestinations.forEach { destination ->
+                        val selected =
+                            currentDestination
+                                ?.hierarchy
+                                ?.any { it.route == destination.route } == true
+                        NavigationBarItem(
+                            icon = {
+                                Icon(
+                                    imageVector = destination.icon,
+                                    contentDescription = destination.label
+                                )
+                            },
+                            label = { Text(destination.label) },
+                            selected = selected,
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = LifeOsColors.AccentTeal,
+                                selectedTextColor = LifeOsColors.AccentTeal,
+                                unselectedIconColor = LifeOsColors.TextSecondary,
+                                unselectedTextColor = LifeOsColors.TextSecondary,
+                                indicatorColor = LifeOsColors.AccentTealMuted
+                            ),
+                            onClick = {
+                                navController.navigate(destination.route) {
+                                    popUpTo(navController.graph.findStartDestination().id) {
+                                        saveState = true
+                                    }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            }
+                        )
+                    }
                 }
             }
-        }
-    ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = ShellDestination.Chat.route,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) {
-            composable(ShellDestination.Chat.route) {
-                val chatViewModel: ChatViewModel = hiltViewModel()
-                ChatScreen(viewModel = chatViewModel)
-            }
-            composable(ShellDestination.Tasks.route) {
-                val tasksViewModel: TasksViewModel = hiltViewModel()
-                TasksScreen(viewModel = tasksViewModel)
-            }
-            composable(ShellDestination.Calendar.route) {
-                ShellPlaceholderScreen(destination = ShellDestination.Calendar)
-            }
-            composable(ShellDestination.Integrations.route) {
-                ShellPlaceholderScreen(destination = ShellDestination.Integrations)
-            }
-            composable(ShellDestination.Settings.route) {
-                val settingsViewModel: SettingsViewModel = hiltViewModel()
-                SettingsScreen(
-                    user = uiState.currentUser,
-                    viewModel = settingsViewModel,
-                    onLogout = authViewModel::logout
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShellPlaceholderScreen(destination: ShellDestination) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(20.dp),
-        verticalArrangement = Arrangement.Top
-    ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = destination.label,
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = destination.summary,
-                    style = MaterialTheme.typography.bodyMedium
-                )
+        ) { innerPadding ->
+            NavHost(
+                navController = navController,
+                startDestination = ShellDestination.Chat.route,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                composable(ShellDestination.Chat.route) {
+                    val chatViewModel: ChatViewModel = hiltViewModel()
+                    ChatScreen(
+                        viewModel = chatViewModel,
+                        isAgentEnabled = isAgentEnabled
+                    )
+                }
+                composable(ShellDestination.Tasks.route) {
+                    val tasksViewModel: TasksViewModel = hiltViewModel()
+                    TasksScreen(viewModel = tasksViewModel)
+                }
+                composable(ShellDestination.Calendar.route) {
+                    val calendarViewModel: CalendarViewModel = hiltViewModel()
+                    CalendarScreen(viewModel = calendarViewModel)
+                }
+                composable(ShellDestination.Integrations.route) {
+                    val integrationsViewModel: IntegrationsViewModel = hiltViewModel()
+                    IntegrationsScreen(
+                        user = uiState.currentUser,
+                        viewModel = integrationsViewModel
+                    )
+                }
+                composable(ShellDestination.Settings.route) {
+                    val settingsViewModel: SettingsViewModel = hiltViewModel()
+                    SettingsScreen(
+                        user = uiState.currentUser,
+                        viewModel = settingsViewModel,
+                        onLogout = authViewModel::logout
+                    )
+                }
             }
         }
     }

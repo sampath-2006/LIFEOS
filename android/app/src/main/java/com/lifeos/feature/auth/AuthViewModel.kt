@@ -47,6 +47,12 @@ class AuthViewModel @Inject constructor(private val authRepository: AuthReposito
         }
     }
 
+    fun setRegisterMode(isRegister: Boolean) {
+        _uiState.update {
+            it.copy(isRegisterMode = isRegister, errorMessage = null)
+        }
+    }
+
     fun submit() {
         val state = _uiState.value
         if (state.email.isBlank() || state.password.isBlank()) {

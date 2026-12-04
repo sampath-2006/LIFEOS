@@ -65,4 +65,14 @@ object NetworkModule {
     @Provides
     @Singleton
     fun provideTasksApi(retrofit: Retrofit): TasksApi = retrofit.create(TasksApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideIntegrationsApi(retrofit: Retrofit): IntegrationsApi =
+        retrofit.create(IntegrationsApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideCalendarApi(retrofit: Retrofit): CalendarApi =
+        retrofit.create(CalendarApi::class.java)
 }
