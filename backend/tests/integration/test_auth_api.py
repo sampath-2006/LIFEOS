@@ -150,6 +150,11 @@ def test_alembic_upgrade_and_downgrade(tmp_path: Path) -> None:
         "shared_memory_items",
         "audit_logs",
         "llm_telemetry",
+        "tasks",
+        "reminders",
+        "device_tokens",
+        "chat_messages",
+        "pending_confirmations",
     }.issubset(tables)
     sync_engine.dispose()
 

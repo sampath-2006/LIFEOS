@@ -27,8 +27,14 @@ async def db_session() -> AsyncGenerator[AsyncSession, None]:
 
 
 @pytest.fixture
-async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
+async def client(
+    db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> AsyncGenerator[AsyncClient, None]:
     """Provide an HTTPX AsyncClient wired to the FastAPI app with test DB session."""
+    from app.config import get_settings
+
+    monkeypatch.setenv("APP_ENV", "test")
+    get_settings.cache_clear()
     auth_rate_limiter.reset()
     app = create_app()
 
@@ -46,3 +52,4 @@ async def client(db_session: AsyncSession) -> AsyncGenerator[AsyncClient, None]:
         yield async_client
     app.dependency_overrides.clear()
     auth_rate_limiter.reset()
+    get_settings.cache_clear()

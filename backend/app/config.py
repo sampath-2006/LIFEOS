@@ -14,11 +14,12 @@ class Settings(BaseSettings):
     """Typed application settings loaded from environment variables."""
 
     app_name: str = "LIFEOS Backend"
-    app_version: str = "0.1.0"
+    app_version: str = "0.2.0"
     app_env: Literal["development", "test", "staging", "production"] = "development"
 
     database_url: str = "postgresql+asyncpg://lifeos:lifeos_dev_password@localhost:5432/lifeos"
     database_echo: bool = False
+    redis_url: str = "redis://localhost:6379/0"
 
     jwt_secret_key: SecretStr = SecretStr(_DEV_FALLBACK_JWT_SECRET)
     jwt_algorithm: str = "HS256"
@@ -33,9 +34,18 @@ class Settings(BaseSettings):
     cors_allowed_origins: list[str] = []
     auth_rate_limit_per_minute: int = 20
 
+    # LLM provider configuration (OD-11: Groq initial, replaceable via BaseLLMProvider)
     llm_provider: str = "groq"
     llm_primary_model: str = "openai/gpt-oss-120b"
     llm_fast_model: str = "openai/gpt-oss-20b"
+    groq_api_key: SecretStr | None = None
+    llm_timeout_seconds: float = 20.0
+    llm_temperature: float = 0.2
+
+    # Notifications & lifecycle policies (OD-06, OD-08, OD-09)
+    firebase_credentials_path: str | None = None
+    agent_confirmation_ttl_minutes: int = 30
+    data_retention_days: int = 90
 
     model_config = SettingsConfigDict(
         env_file=".env",

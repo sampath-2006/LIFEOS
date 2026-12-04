@@ -3,7 +3,6 @@ package com.lifeos.feature.shell
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -30,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -37,8 +36,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.lifeos.core.network.UserProfileDto
 import com.lifeos.feature.auth.AuthViewModel
+import com.lifeos.feature.chat.ChatScreen
+import com.lifeos.feature.chat.ChatViewModel
+import com.lifeos.feature.settings.SettingsScreen
+import com.lifeos.feature.settings.SettingsViewModel
+import com.lifeos.feature.tasks.TasksScreen
+import com.lifeos.feature.tasks.TasksViewModel
 
 sealed class ShellDestination(
     val route: String,
@@ -50,14 +54,14 @@ sealed class ShellDestination(
         route = "chat",
         label = "Chat",
         icon = Icons.Default.ChatBubbleOutline,
-        summary = "Conversational Personal Assistant & voice controls (Phase 2)."
+        summary = "Conversational Personal Assistant & voice controls."
     )
 
     data object Tasks : ShellDestination(
         route = "tasks",
         label = "Tasks",
         icon = Icons.Default.CheckCircleOutline,
-        summary = "Tasks and reminders management (Phase 2)."
+        summary = "Tasks and reminders management."
     )
 
     data object Calendar : ShellDestination(
@@ -112,9 +116,10 @@ fun LifeOsShell(authViewModel: AuthViewModel, modifier: Modifier = Modifier) {
                 val navBackStackEntry by navController.currentBackStackEntryAsState()
                 val currentDestination = navBackStackEntry?.destination
                 shellDestinations.forEach { destination ->
-                    val selected = currentDestination
-                        ?.hierarchy
-                        ?.any { it.route == destination.route } == true
+                    val selected =
+                        currentDestination
+                            ?.hierarchy
+                            ?.any { it.route == destination.route } == true
                     NavigationBarItem(
                         icon = {
                             Icon(
@@ -145,17 +150,27 @@ fun LifeOsShell(authViewModel: AuthViewModel, modifier: Modifier = Modifier) {
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            shellDestinations.forEach { destination ->
-                composable(destination.route) {
-                    if (destination == ShellDestination.Settings) {
-                        SettingsShellScreen(
-                            user = uiState.currentUser,
-                            onLogout = authViewModel::logout
-                        )
-                    } else {
-                        ShellPlaceholderScreen(destination = destination)
-                    }
-                }
+            composable(ShellDestination.Chat.route) {
+                val chatViewModel: ChatViewModel = hiltViewModel()
+                ChatScreen(viewModel = chatViewModel)
+            }
+            composable(ShellDestination.Tasks.route) {
+                val tasksViewModel: TasksViewModel = hiltViewModel()
+                TasksScreen(viewModel = tasksViewModel)
+            }
+            composable(ShellDestination.Calendar.route) {
+                ShellPlaceholderScreen(destination = ShellDestination.Calendar)
+            }
+            composable(ShellDestination.Integrations.route) {
+                ShellPlaceholderScreen(destination = ShellDestination.Integrations)
+            }
+            composable(ShellDestination.Settings.route) {
+                val settingsViewModel: SettingsViewModel = hiltViewModel()
+                SettingsScreen(
+                    user = uiState.currentUser,
+                    viewModel = settingsViewModel,
+                    onLogout = authViewModel::logout
+                )
             }
         }
     }
@@ -181,49 +196,6 @@ private fun ShellPlaceholderScreen(destination: ShellDestination) {
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun SettingsShellScreen(user: UserProfileDto?, onLogout: () -> Unit) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Card(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    text = "Account",
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = user?.fullName ?: "Signed-in user",
-                    style = MaterialTheme.typography.bodyLarge
-                )
-                Text(
-                    text = user?.email ?: "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Timezone: ${user?.timezone ?: "UTC"}",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
-
-        OutlinedButton(
-            onClick = onLogout,
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minHeight = 48.dp)
-        ) {
-            Text("Sign out")
         }
     }
 }

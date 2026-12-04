@@ -1,10 +1,16 @@
-"""Pydantic request and response schemas for Phase 1 Core Platform API."""
+"""Pydantic request and response schemas for Core Platform and Phase 2 Agent 1 APIs."""
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
+
+TaskPriority = Literal["low", "medium", "high", "urgent"]
+TaskStatus = Literal["todo", "in_progress", "done", "cancelled"]
+ReminderChannel = Literal["fcm", "in_app", "whatsapp"]
+ReminderStatus = Literal["pending", "sent", "deferred_quiet_hours", "cancelled", "failed"]
+ConfirmationDecision = Literal["approve", "reject"]
 
 
 class RegisterRequest(BaseModel):
@@ -53,6 +59,12 @@ class AgentStateResponse(BaseModel):
     agent_key: str
     is_enabled: bool
     updated_at: datetime
+
+
+class AgentStateUpdateRequest(BaseModel):
+    """Request to enable or disable Agent 1 for the authenticated user (FR-PA-20)."""
+
+    is_enabled: bool
 
 
 class UserProfileResponse(BaseModel):
@@ -108,3 +120,160 @@ class UserDataExportResponse(BaseModel):
     user: UserProfileResponse
     integrations: list[IntegrationSummaryExport]
     shared_memory: list[SharedMemoryExportItem]
+
+
+class TaskCreateRequest(BaseModel):
+    """Create a task or subtask (FR-PA-07, FR-PA-08)."""
+
+    parent_task_id: UUID | None = None
+    title: str = Field(min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=4000)
+    due_at: datetime | None = None
+    priority: TaskPriority = "medium"
+    category: str | None = Field(default=None, max_length=64)
+    recurrence_rule: str | None = Field(default=None, max_length=128)
+
+
+class TaskUpdateRequest(BaseModel):
+    """Partially update an existing task (FR-PA-07, FR-PA-08)."""
+
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    description: str | None = Field(default=None, max_length=4000)
+    due_at: datetime | None = None
+    priority: TaskPriority | None = None
+    status: TaskStatus | None = None
+    category: str | None = Field(default=None, max_length=64)
+    recurrence_rule: str | None = Field(default=None, max_length=128)
+
+
+class TaskResponse(BaseModel):
+    """Task representation returned to clients."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    parent_task_id: UUID | None
+    title: str
+    description: str | None
+    due_at: datetime | None
+    priority: str
+    status: str
+    category: str | None
+    recurrence_rule: str | None
+    completed_at: datetime | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class ReminderCreateRequest(BaseModel):
+    """Create a scheduled reminder with optional idempotency key (FR-PA-09)."""
+
+    task_id: UUID | None = None
+    title: str = Field(min_length=1, max_length=200)
+    scheduled_at: datetime
+    channel: ReminderChannel = "fcm"
+    is_urgent: bool = False
+    idempotency_key: str | None = Field(default=None, min_length=8, max_length=128)
+
+
+class ReminderUpdateRequest(BaseModel):
+    """Update a pending reminder schedule, title, or urgency (FR-PA-09)."""
+
+    title: str | None = Field(default=None, min_length=1, max_length=200)
+    scheduled_at: datetime | None = None
+    channel: ReminderChannel | None = None
+    is_urgent: bool | None = None
+
+
+class ReminderResponse(BaseModel):
+    """Reminder representation returned to clients."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    task_id: UUID | None
+    title: str
+    scheduled_at: datetime
+    channel: str
+    is_urgent: bool
+    status: str
+    idempotency_key: str
+    delivery_outcome: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class DeviceTokenRegisterRequest(BaseModel):
+    """Register or refresh an Android FCM device token (FR-PA-18)."""
+
+    fcm_token: str = Field(min_length=16, max_length=512)
+    platform: Literal["android"] = "android"
+    device_name: str | None = Field(default=None, max_length=120)
+
+
+class DeviceTokenResponse(BaseModel):
+    """Safe device registration status DTO."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    platform: str
+    device_name: str | None
+    is_active: bool
+    updated_at: datetime
+
+
+class AgentMessageRequest(BaseModel):
+    """Conversational user message sent to Agent 1 (FR-PA-01)."""
+
+    thread_id: str | None = Field(default=None, min_length=1, max_length=64)
+    message: str = Field(min_length=1, max_length=4000)
+
+
+class PendingConfirmationCard(BaseModel):
+    """Structured confirmation request returned when a consequential action pauses."""
+
+    id: UUID
+    action_type: str
+    payload_summary: dict[str, Any]
+    status: str
+    expires_at: datetime
+
+
+class AgentMessageResponse(BaseModel):
+    """Response from Agent 1 conversational turn."""
+
+    thread_id: str
+    reply: str
+    clarification_needed: bool = False
+    confirmation: PendingConfirmationCard | None = None
+    actions_executed: list[str] = Field(default_factory=list)
+
+
+class ChatMessageResponse(BaseModel):
+    """Stored conversational turn returned for thread history."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    thread_id: str
+    role: str
+    content: str
+    clarification_needed: bool
+    confirmation_id: UUID | None
+    created_at: datetime
+
+
+class ConfirmationDecisionRequest(BaseModel):
+    """Approve or reject a pending consequential action (SEC-07, OD-06)."""
+
+    decision: ConfirmationDecision
+
+
+class ConfirmationDecisionResponse(BaseModel):
+    """Outcome of approving or rejecting a pending confirmation."""
+
+    confirmation_id: UUID
+    status: str
+    reply: str
+    actions_executed: list[str] = Field(default_factory=list)
