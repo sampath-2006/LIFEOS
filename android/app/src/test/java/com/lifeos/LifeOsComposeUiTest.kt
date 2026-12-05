@@ -57,11 +57,7 @@ class LifeOsComposeUiTest {
 
     @Test
     @Config(qualifiers = "w320dp-h568dp-mdpi")
-    fun welcomeAndAuthRenderOnSmallPhone() {
-        val repo = mockk<AuthRepository>(relaxed = true)
-        every { repo.isAuthenticated } returns MutableStateFlow(false)
-        val viewModel = AuthViewModel(repo)
-
+    fun welcomeScreenRendersOnSmallPhone() {
         composeRule.setContent {
             LifeOsTheme {
                 WelcomeScreen(onGetStarted = {}, onLogin = {})
@@ -71,9 +67,15 @@ class LifeOsComposeUiTest {
         composeRule.onNodeWithText("Your Life, Organized.").assertIsDisplayed()
         composeRule.onNodeWithText("Get Started").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Log In").performScrollTo().assertIsDisplayed()
+    }
 
-        // Verify password visibility & mode toggle in AuthScreen
-        composeRule.runOnUiThread { viewModel.setRegisterMode(false) }
+    @Test
+    @Config(qualifiers = "w320dp-h568dp-mdpi")
+    fun authScreenTogglesModeOnSmallPhone() {
+        val repo = mockk<AuthRepository>(relaxed = true)
+        every { repo.isAuthenticated } returns MutableStateFlow(false)
+        val viewModel = AuthViewModel(repo)
+
         composeRule.setContent {
             LifeOsTheme {
                 AuthScreen(viewModel = viewModel, onBackToWelcome = {})
@@ -84,11 +86,12 @@ class LifeOsComposeUiTest {
             .performScrollTo()
             .performClick()
         composeRule.onNodeWithText("Create Account").assertIsDisplayed()
+        composeRule.onNodeWithText("Sign Up").performScrollTo().assertIsDisplayed()
     }
 
     @Test
     @Config(qualifiers = "w800dp-h360dp-land-xhdpi")
-    fun settingsAndAuthWorkInLandscapeAndLargeFontScale() {
+    fun settingsWorksInLandscapeAndLargeFontScale() {
         val agentApi = mockk<AgentApi>(relaxed = true)
         val settingsVm = SettingsViewModel(agentApi)
         val profile = UserProfileDto(
@@ -156,7 +159,7 @@ class LifeOsComposeUiTest {
 
     @Test
     @Config(qualifiers = "w480dp-h960dp-xxxhdpi")
-    fun tasksCalendarAndIntegrationsRenderOnLargePhone() {
+    fun tasksScreenRendersOnLargePhone() {
         val tasksApi = mockk<TasksApi>(relaxed = true)
         coEvery { tasksApi.listTasks() } returns
             listOf(
@@ -178,7 +181,11 @@ class LifeOsComposeUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Verify Android layout").assertIsDisplayed()
+    }
 
+    @Test
+    @Config(qualifiers = "w480dp-h960dp-xxxhdpi")
+    fun calendarScreenRendersOnLargePhone() {
         val calendarApi = mockk<CalendarApi>(relaxed = true)
         coEvery { calendarApi.listCalendars() } returns
             listOf(CalendarInfoDto("primary", "Personal", primary = true, selected = true))
@@ -205,7 +212,11 @@ class LifeOsComposeUiTest {
         }
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Design Review").assertIsDisplayed()
+    }
 
+    @Test
+    @Config(qualifiers = "w480dp-h960dp-xxxhdpi")
+    fun integrationsScreenRendersOnLargePhone() {
         val integrationsApi = mockk<IntegrationsApi>(relaxed = true)
         val agentApi = mockk<AgentApi>(relaxed = true)
         coEvery { integrationsApi.getStatus() } returns

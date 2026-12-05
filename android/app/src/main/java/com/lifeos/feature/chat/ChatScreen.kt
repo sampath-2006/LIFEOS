@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -75,6 +77,14 @@ fun ChatScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val isCompactHeight = LocalConfiguration.current.screenHeightDp < 500
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(state.messages.size) {
+        if (state.messages.isNotEmpty()) {
+            listState.animateScrollToItem(state.messages.lastIndex)
+        }
+    }
 
     val voiceController = remember(context) {
         VoiceIoController(
@@ -113,7 +123,10 @@ fun ChatScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(
+                horizontal = 16.dp,
+                vertical = if (isCompactHeight) 6.dp else 12.dp
+            )
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -190,9 +203,10 @@ fun ChatScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(if (isCompactHeight) 6.dp else 12.dp))
 
         LazyColumn(
+            state = listState,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
@@ -296,32 +310,34 @@ fun ChatScreen(
             )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            quickPrompts.forEach { prompt ->
-                Surface(
-                    onClick = { viewModel.sendVoiceTranscript(prompt) },
-                    enabled = !state.isSending,
-                    shape = RoundedCornerShape(50),
-                    color = LifeOsColors.SurfaceGlass,
-                    border = BorderStroke(1.dp, LifeOsColors.BorderGlass)
-                ) {
-                    Text(
-                        text = prompt,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = LifeOsColors.TextPrimary,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                    )
+        if (!isCompactHeight || state.messages.isEmpty()) {
+            Spacer(modifier = Modifier.height(if (isCompactHeight) 4.dp else 8.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                quickPrompts.forEach { prompt ->
+                    Surface(
+                        onClick = { viewModel.sendVoiceTranscript(prompt) },
+                        enabled = !state.isSending,
+                        shape = RoundedCornerShape(50),
+                        color = LifeOsColors.SurfaceGlass,
+                        border = BorderStroke(1.dp, LifeOsColors.BorderGlass)
+                    ) {
+                        Text(
+                            text = prompt,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = LifeOsColors.TextPrimary,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                        )
+                    }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(if (isCompactHeight) 6.dp else 10.dp))
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(32.dp),
