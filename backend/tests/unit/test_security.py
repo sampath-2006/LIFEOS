@@ -3,6 +3,7 @@
 import base64
 import secrets
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from uuid import uuid4
 
 import jwt
@@ -126,8 +127,12 @@ def test_sensitive_data_redaction() -> None:
     assert redacted["header_line"] == "Sent Bearer [REDACTED] to endpoint"
 
 
-def test_production_settings_fail_closed_on_default_secrets() -> None:
+def test_production_settings_fail_closed_on_default_secrets(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
     """Ensure staging/production environments reject insecure default secrets."""
+    monkeypatch.chdir(tmp_path)
     with pytest.raises(ValueError):
         Settings(app_env="production")
 

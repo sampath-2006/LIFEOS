@@ -1,9 +1,14 @@
 # Secrets & Environment (SEC-05, SDD §7.3)
 .env*
+!.env.example
 *.pem
 *.jks
 *.keystore
+*.db
+*.sqlite*
 google-services.json
+firebase-service-account.json
+*firebase-adminsdk*.json
 
 # Python
 __pycache__/
