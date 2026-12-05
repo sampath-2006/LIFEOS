@@ -55,7 +55,8 @@ import com.lifeos.ui.theme.StatusPill
 fun IntegrationsScreen(
     user: UserProfileDto?,
     viewModel: IntegrationsViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAgentToggled: (Boolean) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -154,7 +155,9 @@ fun IntegrationsScreen(
                     }
                     Switch(
                         checked = state.isAgentEnabled,
-                        onCheckedChange = viewModel::toggleAgent,
+                        onCheckedChange = { enabled ->
+                            viewModel.toggleAgent(enabled, onAgentToggled)
+                        },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = LifeOsColors.TextPrimary,
                             checkedTrackColor = LifeOsColors.AccentTeal

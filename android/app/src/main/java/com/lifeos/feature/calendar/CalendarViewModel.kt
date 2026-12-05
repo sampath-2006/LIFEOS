@@ -6,6 +6,7 @@ import com.lifeos.core.network.CalendarApi
 import com.lifeos.core.network.CalendarEventDto
 import com.lifeos.core.network.CalendarInfoDto
 import com.lifeos.core.network.SelectedCalendarsUpdateRequestDto
+import com.lifeos.core.network.toUserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,7 +46,9 @@ class CalendarViewModel @Inject constructor(private val calendarApi: CalendarApi
                         it.copy(
                             calendars = calendars,
                             isLoading = false,
-                            errorMessage = error.message ?: "Connect Google in Connect tab to sync."
+                            errorMessage = error.toUserMessage(
+                                "Connect Google in Connect tab to sync."
+                            )
                         )
                     }
                 }
@@ -68,7 +71,9 @@ class CalendarViewModel @Inject constructor(private val calendarApi: CalendarApi
                 _uiState.update { it.copy(calendars = updated) }
                 loadCalendar(syncLive = true)
             }.onFailure { error ->
-                _uiState.update { it.copy(errorMessage = error.message) }
+                _uiState.update {
+                    it.copy(errorMessage = error.toUserMessage("Could not update calendar."))
+                }
             }
         }
     }

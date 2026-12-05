@@ -6,6 +6,7 @@ import com.lifeos.core.network.AgentApi
 import com.lifeos.core.network.AgentMessageRequestDto
 import com.lifeos.core.network.ConfirmationDecisionRequestDto
 import com.lifeos.core.network.PendingConfirmationDto
+import com.lifeos.core.network.toUserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.UUID
 import javax.inject.Inject
@@ -107,7 +108,9 @@ class ChatViewModel @Inject constructor(private val agentApi: AgentApi) : ViewMo
                     _uiState.update {
                         it.copy(
                             isSending = false,
-                            errorMessage = error.message ?: "Failed to reach Personal Assistant."
+                            errorMessage = error.toUserMessage(
+                                "Failed to reach Personal Assistant."
+                            )
                         )
                     }
                 }
@@ -143,7 +146,7 @@ class ChatViewModel @Inject constructor(private val agentApi: AgentApi) : ViewMo
                     _uiState.update {
                         it.copy(
                             isSending = false,
-                            errorMessage = error.message ?: "Confirmation request failed."
+                            errorMessage = error.toUserMessage("Confirmation request failed.")
                         )
                     }
                 }

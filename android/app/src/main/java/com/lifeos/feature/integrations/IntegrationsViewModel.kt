@@ -7,6 +7,7 @@ import com.lifeos.core.network.AgentStateUpdateRequestDto
 import com.lifeos.core.network.IntegrationStatusItemDto
 import com.lifeos.core.network.IntegrationsApi
 import com.lifeos.core.network.WhatsAppLinkRequestDto
+import com.lifeos.core.network.toUserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,7 +50,9 @@ class IntegrationsViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            statusMessage = error.message ?: "Could not load integration status."
+                            statusMessage = error.toUserMessage(
+                                "Could not load integration status."
+                            )
                         )
                     }
                 }
@@ -57,11 +60,12 @@ class IntegrationsViewModel @Inject constructor(
         }
     }
 
-    fun toggleAgent(enabled: Boolean) {
+    fun toggleAgent(enabled: Boolean, onUpdated: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
             runCatching {
                 agentApi.updateAgentState(AgentStateUpdateRequestDto(isEnabled = enabled))
             }.onSuccess { updated ->
+                onUpdated(updated.isEnabled)
                 _uiState.update {
                     it.copy(
                         isAgentEnabled = updated.isEnabled,
@@ -73,7 +77,9 @@ class IntegrationsViewModel @Inject constructor(
                     )
                 }
             }.onFailure { error ->
-                _uiState.update { it.copy(statusMessage = error.message) }
+                _uiState.update {
+                    it.copy(statusMessage = error.toUserMessage("Could not update agent state."))
+                }
             }
         }
     }
@@ -86,7 +92,7 @@ class IntegrationsViewModel @Inject constructor(
                 },
                 onFailure = { error ->
                     _uiState.update {
-                        it.copy(statusMessage = error.message ?: "Google OAuth unavailable.")
+                        it.copy(statusMessage = error.toUserMessage("Google OAuth unavailable."))
                     }
                 }
             )
@@ -102,6 +108,10 @@ class IntegrationsViewModel @Inject constructor(
             runCatching { integrationsApi.disconnect(provider) }.onSuccess {
                 _uiState.update { it.copy(statusMessage = "Disconnected $provider.") }
                 refresh()
+            }.onFailure { error ->
+                _uiState.update {
+                    it.copy(statusMessage = error.toUserMessage("Could not disconnect $provider."))
+                }
             }
         }
     }
@@ -128,7 +138,7 @@ class IntegrationsViewModel @Inject constructor(
                 },
                 onFailure = { error ->
                     _uiState.update {
-                        it.copy(statusMessage = error.message ?: "Could not link WhatsApp.")
+                        it.copy(statusMessage = error.toUserMessage("Could not link WhatsApp."))
                     }
                 }
             )

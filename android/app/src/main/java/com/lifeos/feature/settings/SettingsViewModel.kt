@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lifeos.core.network.AgentApi
 import com.lifeos.core.network.AgentStateUpdateRequestDto
+import com.lifeos.core.network.toUserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,13 +28,14 @@ class SettingsViewModel @Inject constructor(private val agentApi: AgentApi) : Vi
         _uiState.update { it.copy(isAgentEnabled = isEnabled) }
     }
 
-    fun toggleAgent(enabled: Boolean) {
+    fun toggleAgent(enabled: Boolean, onUpdated: (Boolean) -> Unit = {}) {
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, statusMessage = null) }
             runCatching {
                 agentApi.updateAgentState(AgentStateUpdateRequestDto(isEnabled = enabled))
             }.fold(
                 onSuccess = { state ->
+                    onUpdated(state.isEnabled)
                     _uiState.update {
                         it.copy(
                             isAgentEnabled = state.isEnabled,
@@ -50,7 +52,7 @@ class SettingsViewModel @Inject constructor(private val agentApi: AgentApi) : Vi
                     _uiState.update {
                         it.copy(
                             isSaving = false,
-                            statusMessage = error.message ?: "Failed to update agent state."
+                            statusMessage = error.toUserMessage("Failed to update agent state.")
                         )
                     }
                 }

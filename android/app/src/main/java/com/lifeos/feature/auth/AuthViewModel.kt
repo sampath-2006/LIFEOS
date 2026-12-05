@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lifeos.core.auth.AuthRepository
 import com.lifeos.core.network.UserProfileDto
+import com.lifeos.core.network.toUserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,7 +93,7 @@ class AuthViewModel @Inject constructor(private val authRepository: AuthReposito
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = error.message ?: "Authentication failed."
+                            errorMessage = error.toUserMessage("Authentication failed.")
                         )
                     }
                 }
@@ -106,6 +107,26 @@ class AuthViewModel @Inject constructor(private val authRepository: AuthReposito
             authRepository.fetchProfile().onSuccess { profile ->
                 _uiState.update { it.copy(currentUser = profile) }
             }
+        }
+    }
+
+    fun setPersonalAssistantEnabled(isEnabled: Boolean) {
+        _uiState.update { state ->
+            val user = state.currentUser ?: return@update state
+            val updatedStates = if (
+                user.agentStates.any { it.agentKey == "personal_assistant" }
+            ) {
+                user.agentStates.map {
+                    if (it.agentKey == "personal_assistant") {
+                        it.copy(isEnabled = isEnabled)
+                    } else {
+                        it
+                    }
+                }
+            } else {
+                user.agentStates
+            }
+            state.copy(currentUser = user.copy(agentStates = updatedStates))
         }
     }
 

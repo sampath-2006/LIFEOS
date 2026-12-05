@@ -35,7 +35,8 @@ fun SettingsScreen(
     user: UserProfileDto?,
     viewModel: SettingsViewModel,
     onLogout: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAgentToggled: (Boolean) -> Unit = {}
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -101,7 +102,9 @@ fun SettingsScreen(
                 Switch(
                     checked = state.isAgentEnabled,
                     enabled = !state.isSaving,
-                    onCheckedChange = viewModel::toggleAgent,
+                    onCheckedChange = { enabled ->
+                        viewModel.toggleAgent(enabled, onAgentToggled)
+                    },
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = LifeOsColors.TextPrimary,
                         checkedTrackColor = LifeOsColors.AccentTeal

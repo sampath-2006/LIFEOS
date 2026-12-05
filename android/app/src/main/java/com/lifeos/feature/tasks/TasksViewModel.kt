@@ -8,6 +8,7 @@ import com.lifeos.core.network.TaskCreateRequestDto
 import com.lifeos.core.network.TaskDto
 import com.lifeos.core.network.TaskUpdateRequestDto
 import com.lifeos.core.network.TasksApi
+import com.lifeos.core.network.toUserMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Instant
 import java.time.temporal.ChronoUnit
@@ -54,7 +55,7 @@ class TasksViewModel @Inject constructor(private val tasksApi: TasksApi) : ViewM
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = error.message ?: "Failed to load tasks."
+                            errorMessage = error.toUserMessage("Failed to load tasks.")
                         )
                     }
                 }
@@ -88,7 +89,7 @@ class TasksViewModel @Inject constructor(private val tasksApi: TasksApi) : ViewM
                 },
                 onFailure = { error ->
                     _uiState.update {
-                        it.copy(errorMessage = error.message ?: "Could not add task.")
+                        it.copy(errorMessage = error.toUserMessage("Could not add task."))
                     }
                 }
             )
@@ -104,6 +105,10 @@ class TasksViewModel @Inject constructor(private val tasksApi: TasksApi) : ViewM
                 _uiState.update { state ->
                     state.copy(tasks = state.tasks.map { if (it.id == updated.id) updated else it })
                 }
+            }.onFailure { error ->
+                _uiState.update {
+                    it.copy(errorMessage = error.toUserMessage("Could not update task."))
+                }
             }
         }
     }
@@ -113,6 +118,10 @@ class TasksViewModel @Inject constructor(private val tasksApi: TasksApi) : ViewM
             runCatching { tasksApi.deleteTask(taskId) }.onSuccess {
                 _uiState.update { state ->
                     state.copy(tasks = state.tasks.filterNot { it.id == taskId })
+                }
+            }.onFailure { error ->
+                _uiState.update {
+                    it.copy(errorMessage = error.toUserMessage("Could not delete task."))
                 }
             }
         }
@@ -143,7 +152,7 @@ class TasksViewModel @Inject constructor(private val tasksApi: TasksApi) : ViewM
                 },
                 onFailure = { error ->
                     _uiState.update {
-                        it.copy(errorMessage = error.message ?: "Could not add reminder.")
+                        it.copy(errorMessage = error.toUserMessage("Could not add reminder."))
                     }
                 }
             )
@@ -159,6 +168,10 @@ class TasksViewModel @Inject constructor(private val tasksApi: TasksApi) : ViewM
                             if (it.id == updated.id) updated else it
                         }
                     )
+                }
+            }.onFailure { error ->
+                _uiState.update {
+                    it.copy(errorMessage = error.toUserMessage("Could not cancel reminder."))
                 }
             }
         }

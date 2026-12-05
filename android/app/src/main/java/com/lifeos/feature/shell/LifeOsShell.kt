@@ -189,7 +189,8 @@ fun LifeOsShell(authViewModel: AuthViewModel, modifier: Modifier = Modifier) {
                     val integrationsViewModel: IntegrationsViewModel = hiltViewModel()
                     IntegrationsScreen(
                         user = uiState.currentUser,
-                        viewModel = integrationsViewModel
+                        viewModel = integrationsViewModel,
+                        onAgentToggled = authViewModel::setPersonalAssistantEnabled
                     )
                 }
                 composable(ShellDestination.Settings.route) {
@@ -197,7 +198,8 @@ fun LifeOsShell(authViewModel: AuthViewModel, modifier: Modifier = Modifier) {
                     SettingsScreen(
                         user = uiState.currentUser,
                         viewModel = settingsViewModel,
-                        onLogout = authViewModel::logout
+                        onLogout = authViewModel::logout,
+                        onAgentToggled = authViewModel::setPersonalAssistantEnabled
                     )
                 }
             }
